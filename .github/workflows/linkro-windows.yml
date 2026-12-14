@@ -153,7 +153,14 @@ jobs:
         env:
           VARIANT: ${{ matrix.variant }}
         run: |
-          python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
+          if ($env:VARIANT -eq 'qs') {
+            # Smallest download for customers: software codecs only, size-optimised Rust code.
+            $env:CARGO_PROFILE_RELEASE_OPT_LEVEL = 'z'
+            python3 .\build.py --portable --flutter --skip-portable-pack
+          } else {
+            python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           mv ./flutter/build/windows/x64/runner/Release ./rustdesk
           # Customers being supported do not need the virtual display driver.
           if ($env:VARIANT -eq 'qs') { exit 0 }
