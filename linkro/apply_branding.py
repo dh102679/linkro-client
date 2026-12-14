@@ -124,7 +124,7 @@ def main():
         patch(
             "libs/hbb_common/src/config.rs",
             [('pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();',
-              'pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(['
+              'pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(vec!['
               '("conn-type".to_owned(), "incoming".to_owned())'
               '].into_iter().collect());')],
         )
