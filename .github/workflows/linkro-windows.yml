@@ -1,6 +1,8 @@
 # LINKRO Windows client build (x64).
 # Applies linkro/branding.json (app name, built-in ID server + key, icons), then builds
 # the Flutter client, a portable/self-extracting EXE and an MSI installer.
+# The "qs" variant is the customer-side quick-support EXE: incoming connections only,
+# no install, asks for admin once at start (file name contains "-qs-"), no MSI.
 # Based on the upstream flutter-build.yml Windows job, trimmed to x64 and without signing.
 name: LINKRO Windows build
 
@@ -41,8 +43,10 @@ jobs:
   build-windows:
     needs: [generate-bridge, build-topmost-window]
     runs-on: windows-2022
-    permissions:
-      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [full, qs]
     steps:
       - name: Checkout source code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
@@ -53,7 +57,13 @@ jobs:
       - name: Apply LINKRO branding
         shell: bash
         run: |
-          python3 linkro/apply_branding.py
+          if [ "${{ matrix.variant }}" = "qs" ]; then
+            python3 linkro/apply_branding.py --quick-support
+            echo "OUT_SUFFIX=-qs" >> "$GITHUB_ENV"
+          else
+            python3 linkro/apply_branding.py
+            echo "OUT_SUFFIX=" >> "$GITHUB_ENV"
+          fi
           APP_NAME=$(python3 -c "import json;print(json.load(open('linkro/branding.json',encoding='utf-8'))['app_name'])")
           echo "APP_NAME=$APP_NAME" >> "$GITHUB_ENV"
 
@@ -140,9 +150,13 @@ jobs:
           name: x86_64-pc-windows-msvc
 
       - name: Build
+        env:
+          VARIANT: ${{ matrix.variant }}
         run: |
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
           mv ./flutter/build/windows/x64/runner/Release ./rustdesk
+          # Customers being supported do not need the virtual display driver.
+          if ($env:VARIANT -eq 'qs') { exit 0 }
 
           # Virtual display driver (same pinned file as upstream)
           Invoke-WebRequest -Uri https://github.com/rustdesk-org/rdev/releases/download/usbmmidd_v2/usbmmidd_v2.zip -OutFile usbmmidd_v2.zip
@@ -173,12 +187,15 @@ jobs:
           python3 ./generate.py -f ../../rustdesk/ -o . -e "../../rustdesk/${APP_NAME}.exe"
           popd
           mkdir -p ./out
-          mv ./target/release/rustdesk-portable-packer.exe "./out/${APP_NAME}-${VERSION}-x86_64.exe"
+          mv ./target/release/rustdesk-portable-packer.exe "./out/${APP_NAME}${OUT_SUFFIX}-${VERSION}-x86_64.exe"
+          ls -l ./out
 
       - name: Add MSBuild to PATH
+        if: matrix.variant == 'full'
         uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
 
       - name: Build MSI
+        if: matrix.variant == 'full'
         run: |
           $company = (Get-Content linkro/branding.json -Raw -Encoding UTF8 | ConvertFrom-Json).company
           pushd ./res/msi
@@ -193,9 +210,23 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: linkro-windows-x86_64
+          name: linkro-windows-${{ matrix.variant }}-x86_64
           path: ./out
           if-no-files-found: error
+
+  publish:
+    needs: build-windows
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build outputs
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: linkro-windows-*-x86_64
+          path: ./out
+          merge-multiple: true
 
       - name: Publish pre-release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
@@ -205,4 +236,5 @@ jobs:
           name: LINKRO Windows (test build)
           body: |
             LINKRO 보고 Windows test build (unsigned). Source: this repository, AGPL-3.0.
+            LINKRO-qs-*.exe: 고객용 원클릭 지원 (설치 없음, 접속 받기 전용).
           files: ./out/*

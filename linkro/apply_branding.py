@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Apply LINKRO branding + built-in server settings to the source tree.
 
-Run from anywhere: python3 linkro/apply_branding.py
+Run from anywhere: python3 linkro/apply_branding.py [--quick-support]
 It edits files in place (including the libs/hbb_common submodule), so run it
 on a fresh checkout, e.g. in CI right before the build. Every replacement must
 match, otherwise the script fails loudly (an upstream change moved something).
@@ -118,6 +118,16 @@ def main():
           [("'https://rustdesk.com/privacy.html'", dart_str(B["privacy_url"]))])
     patch("flutter/lib/desktop/pages/connection_page.dart",
           [('const url = "https://rustdesk.com/pricing";', f"const url = {dart_str(B['website_url'])};")])
+
+    if "--quick-support" in sys.argv[1:]:
+        # Customer-side build: only accepts incoming sessions, shows ID + password, no address book.
+        patch(
+            "libs/hbb_common/src/config.rs",
+            [('pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = Default::default();',
+              'pub static ref HARD_SETTINGS: RwLock<HashMap<String, String>> = RwLock::new(['
+              '("conn-type".to_owned(), "incoming".to_owned())'
+              '].into_iter().collect());')],
+        )
 
     if B.get("hide_powered_by", True):
         patch("flutter/lib/common.dart",
