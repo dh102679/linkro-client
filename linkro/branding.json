@@ -16,6 +16,8 @@
   "privacy_url": "http://linkrokr.mycafe24.com/index.php",
   "source_url": "https://github.com/dh102679/linkro-client",
 
+  "hide_powered_by": true,
+
   "icon_letter": "L",
   "logo_text": "LINKRO",
   "color1": "#0A6CFF",

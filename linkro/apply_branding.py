@@ -119,6 +119,11 @@ def main():
     patch("flutter/lib/desktop/pages/connection_page.dart",
           [('const url = "https://rustdesk.com/pricing";', f"const url = {dart_str(B['website_url'])};")])
 
+    if B.get("hide_powered_by", True):
+        patch("flutter/lib/common.dart",
+              [('if (bind.mainGetBuildinOption(key: "hide-powered-by-me") == \'Y\') {',
+                "if (true) {")])
+
     # 4. Icons and logos
     copies = {
         "icon.ico": ["res/icon.ico", "flutter/windows/runner/resources/app_icon.ico",
