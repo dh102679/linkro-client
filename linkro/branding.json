@@ -1,0 +1,23 @@
+{
+  "_comment": "LINKRO client branding. Change values here, then rebuild. Icons/logos live in linkro/assets/ (regenerate placeholders with make_icons.py, or drop in real ones with the same file names).",
+
+  "app_name": "LINKRO",
+  "product_display_name": "LINKRO 보고",
+  "file_description": "LINKRO Remote Support",
+  "company": "LINKRO",
+  "copyright": "Copyright © 2026 LINKRO. Based on RustDesk (AGPL-3.0), © Purslane Tech Pte. Ltd.",
+  "about_text": "LINKRO 보고 원격지원 클라이언트\nRustDesk 오픈소스(AGPL-3.0) 기반, 원저작권 © Purslane Tech Pte. Ltd.\n소스 코드: https://github.com/dh102679/linkro-client",
+
+  "rendezvous_server": "104.105.133.125",
+  "public_key": "WNhP9DIgEal0FhgWs6FS6CskPrpSidpYo1M0McFWAqA=",
+  "relay_server": "",
+
+  "website_url": "http://linkrokr.mycafe24.com/index.php",
+  "privacy_url": "http://linkrokr.mycafe24.com/index.php",
+  "source_url": "https://github.com/dh102679/linkro-client",
+
+  "icon_letter": "L",
+  "logo_text": "LINKRO",
+  "color1": "#0A6CFF",
+  "color2": "#00C2A8"
+}

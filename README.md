@@ -1,3 +1,5 @@
+> **LINKRO fork:** This repository is a modified version of RustDesk for the LINKRO service (AGPL-3.0). See [linkro/README.md](linkro/README.md) for what changed. Not affiliated with RustDesk / Purslane Tech.
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
